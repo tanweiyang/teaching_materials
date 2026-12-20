@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Berry Baskets · Learning Garden</title>
+<link rel="stylesheet" href="../garden.css">
+<style>
+#baskets{max-width:460px;margin:24px auto;display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
+.basket{background:#fff0df;border:3px solid #d69458;border-bottom:12px solid #cc8145;padding:7px;border-radius:12px 12px 25px 25px;font-size:clamp(21px,5.8vw,33px);line-height:1.35;max-width:45%}
+h1{color:#b9405f}
+#sum{font-size:36px}
+#answers button:disabled{opacity:1;background:#ffe3db}
+#answers .correct:disabled{background:#b7f1c5}
+</style>
+<body>
+<a class="home" href="../index.html">← All games</a>
+<main class="game">
+<h1>Berry Baskets</h1>
+<p id="question"></p>
+<div id="baskets" aria-hidden="true"></div>
+<h2 id="sum"></h2>
+<div class="row" id="answers"></div>
+<p role="status" id="message"></p>
+<div class="row"><button id="hint">Count together</button><button id="next">Next →</button></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let groups=2,size=3;
+function hint(){
+  el('message').textContent=Array(groups).fill(size).join(' + ')+' = ?';
+}
+function draw(){
+  const total=groups*size;
+  el('question').textContent=groups+' baskets with '+size+' berries each. How many berries in all?';
+  const fruit=Array(size).fill('<span>🍓</span>').join('');
+  el('baskets').innerHTML=('<div class="basket">'+fruit+'</div>').repeat(groups);
+  el('sum').textContent=groups+' × '+size+' = ?';
+  el('message').textContent='Choose a total.';
+  el('hint').disabled=false;
+  const answers=el('answers');
+  answers.replaceChildren();
+  const choices=[total-size,total+size];
+  choices.splice(Math.floor(Math.random()*3),0,total);
+  for(const value of choices){
+    const button=document.createElement('button');
+    button.className='choice';
+    button.textContent=value;
+    button.onclick=()=>{
+      if(value!==total){
+        button.disabled=true;
+        el('message').textContent=value<total?'A little more! Count again.':'A little less! Count again.';
+        return;
+      }
+      button.className='choice correct';
+      for(const b of answers.children)b.disabled=true;
+      el('hint').disabled=true;
+      el('sum').textContent=groups+' × '+size+' = '+total;
+      el('message').textContent='You got it! '+Array(groups).fill(size).join(' + ')+' = '+total;
+    };
+    answers.append(button);
+  }
+}
+el('hint').onclick=hint;
+el('next').onclick=()=>{
+  const current=(groups-2)*4+size-2;
+  const next=(current+1+Math.floor(Math.random()*15))%16;
+  groups=2+Math.floor(next/4);
+  size=2+next%4;
+  draw();
+};
+draw();
+</script>
+</body></html>

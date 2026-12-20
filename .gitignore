@@ -17,3 +17,7 @@ private/
 student-records/
 *.log
 .DS_Store
+
+# Editor swap files
+*.swp
+*.swo

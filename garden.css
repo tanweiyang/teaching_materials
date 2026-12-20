@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(#f2e7d0 1px,transparent 1.6px) 0 0/22px 22px,#fff9e9;color:#193f50;font:bold 19px "Trebuchet MS",sans-serif;text-align:center}
+main{width:min(1080px,93%);margin:auto;padding:clamp(32px,9vh,110px) 0 50px}
+h1,h2,p{margin:0}
+h1,h2{font-family:ui-rounded,"Arial Rounded MT Bold",sans-serif;font-weight:1000;letter-spacing:-.05em}
+h1{font-size:clamp(38px,7vw,80px);line-height:1.1}
+h1 span{color:#197e66}
+p{margin:14px auto 0;line-height:1.45;color:#476373}
+a,button{color:inherit;text-decoration:none;font:inherit;touch-action:manipulation;transition:transform .16s}
+button,.go,.home{display:inline-flex;align-items:center;justify-content:center;border:0;background:#234b5b;color:white;border-radius:18px;min-height:50px;padding:10px 22px;box-shadow:0 5px #123141;cursor:pointer}
+a:hover,button:enabled:hover{transform:translateY(-4px)}
+a:focus-visible,button:focus-visible{outline:4px solid #8443bc;outline-offset:5px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:46px auto 0}
+.card,.game{border-radius:34px;background:white;padding:12px 12px 30px;box-shadow:0 8px #e8dcbf,0 15px 27px #76512912}
+.art{width:100%;display:block;border-radius:24px}
+.card h2{font-size:clamp(24px,2.6vw,32px);margin-top:22px}
+.card p{font-size:17px;margin:6px 0 21px}
+.go{background:var(--tone);box-shadow:0 5px var(--dark);width:78%}
+.home{background:white;color:#193f50;box-shadow:0 4px #dfd6bf;margin:22px auto;font-size:17px}
+.game{width:min(650px,94%);margin:8px auto 40px;padding:28px 12px 34px}
+.game h1{font-size:clamp(32px,6vw,50px)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:22px auto 0}
+.choice{background:#e0f3fa;color:#193f50;box-shadow:0 5px #b6dae7;font-size:24px;min-width:48px;padding:8px 14px}
+button:disabled{opacity:.42;cursor:default}
+#message{min-height:32px;color:#166652;margin-top:22px}
+@media(max-width:760px){
+.cards{grid-template-columns:1fr;max-width:410px;margin-top:26px}
+.card{display:grid;grid-template-columns:40% 1fr;align-items:center;padding:10px;column-gap:6px}
+.art{grid-row:1/4;height:100%;object-fit:cover;border-radius:22px}
+.card h2{font-size:21px;margin-top:6px}.card p{font-size:14px;margin:4px auto 8px}
+.go{min-height:40px;padding:6px;margin:0 auto 9px;font-size:16px}
+.row{gap:9px}.choice{min-width:42px;padding:7px 10px}
+}

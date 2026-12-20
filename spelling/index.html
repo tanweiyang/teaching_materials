@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spelling Bee · Learning Garden</title>
+<link rel="stylesheet" href="../garden.css">
+<style>
+h1{color:#7752aa}
+#picture{font-size:96px;line-height:1.3;background:#f4edff;border-radius:26px;margin:18px auto 0;width:180px}
+#slots span{display:grid;place-items:center;width:clamp(34px,10vw,54px);height:56px;border-bottom:4px solid #8b72bb;font-size:32px}
+.choice{background:#efe4ff;box-shadow:0 5px #d3bfea}
+</style>
+<body>
+<a class="home" href="../index.html">← All games</a>
+<main class="game">
+<h1>Spelling Bee</h1>
+<p>Tap the letters in order to spell the word.</p>
+<div id="picture" aria-hidden="true"></div>
+<p id="clue"></p>
+<div class="row" id="slots"></div>
+<div class="row" id="letters"></div>
+<p role="status" id="message"></p>
+<div class="row"><button id="hint">Hint</button><button id="next">Next →</button></div>
+</main>
+<script>
+const words=[
+ ['CAT','🐱','I purr and say meow.'],
+ ['SUN','☀️','I light up the sky by day.'],
+ ['DOG','🐶','I bark and wag my tail.'],
+ ['BEE','🐝','I buzz and make honey.'],
+ ['FISH','🐟','I swim with fins.'],
+ ['MOON','🌙','I orbit the Earth.'],
+ ['FROG','🐸','I hop and say ribbit.'],
+ ['TREE','🌳','I have a trunk and branches.'],
+ ['STAR','⭐','I twinkle in the night sky.'],
+ ['APPLE','🍎','I am a crunchy fruit that grows on a tree.'],
+ ['SHEEP','🐑','My wool keeps you warm.'],
+ ['RABBIT','🐰','I hop and have long ears.']
+];
+const el=id=>document.getElementById(id);
+let index=0,position=0;
+function draw(){
+  const [word,picture,clue]=words[index];
+  position=0;
+  el('picture').textContent=picture;
+  el('clue').textContent=clue;
+  el('hint').disabled=false;
+  el('message').textContent='Which letter comes first?';
+  const letters=el('letters'),slots=el('slots');
+  letters.replaceChildren();slots.replaceChildren();
+  const bag=[...word];
+  for(let i=bag.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [bag[i],bag[j]]=[bag[j],bag[i]];
+  }
+  if(bag.join('')===word)bag.push(bag.shift());
+  for(const letter of bag){
+    slots.append(document.createElement('span'));
+    const b=document.createElement('button');
+    b.textContent=letter;b.className='choice';
+    b.onclick=()=>{
+      if(letter!==word[position]){
+        el('message').textContent='Try another letter. You can use a hint!';
+        return;
+      }
+      b.disabled=true;
+      slots.children[position++].textContent=letter;
+      const done=position===word.length;
+      el('hint').disabled=done;
+      el('message').textContent=done?'You spelled '+word+'!':'Yes! What comes next?';
+    };
+    letters.append(b);
+  }
+}
+el('hint').onclick=()=>{el('message').textContent='Look for the letter '+words[index][0][position]+'.'};
+el('next').onclick=()=>{index=(index+1)%words.length;draw()};
+draw();
+</script>
+</body></html>
