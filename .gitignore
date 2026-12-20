@@ -1,0 +1,19 @@
+# Local credentials and private configuration
+.env*
+.aws/
+.ssh/
+.codex/
+.agents/
+.netrc
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+
+# Local teaching records and temporary output
+private/
+student-records/
+*.log
+.DS_Store
