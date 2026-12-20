@@ -148,7 +148,7 @@ function chime(stop){
   tone.frequency.setValueAtTime(pitch*.8,t);
   tone.frequency.exponentialRampToValueAtTime(pitch,t+.045);
   volume.gain.setValueAtTime(.0001,t);
-  volume.gain.exponentialRampToValueAtTime(.09,t+.02);
+  volume.gain.exponentialRampToValueAtTime(.11,t+.02);
   volume.gain.exponentialRampToValueAtTime(.0001,t+(stop ? .48 : .15));
   tone.connect(volume).connect(audio.destination);
   tone.start();tone.stop(t+.5);
