@@ -20,7 +20,18 @@ h1{margin:0;font-size:clamp(46px,6vw,82px);font-weight:1000;letter-spacing:-.05e
 h1 span{color:var(--pink)}
 nav{position:absolute;right:3%;top:4%;display:flex;gap:14px}
 nav button{border-radius:50%;width:50px;height:50px;font-size:29px;--shade:#74bfd9}
-#pattern{margin-top:clamp(24px,4vh,50px);background:#ffffffef;border-radius:65px;box-shadow:0 6px #65bcd57a;display:flex;align-items:center;padding:10px 14px}
+[hidden]{display:none!important}
+#modes{margin:22px 0 14px;gap:8px}
+#modes button,#watch{padding:0 16px}
+#modes [aria-pressed=true],#watch{background:#226c78;color:white;--shade:#114854}
+#quiz{width:min(94%,580px);margin-top:30px;text-align:center;background:#fffcf4;border:5px solid white;border-radius:28px;padding:14px 8px 20px;box-shadow:0 8px #80bd58}
+#quiz h2{font-size:clamp(20px,4vw,26px)}
+#answers{margin:12px 0 16px;gap:10px}
+#answers button{background:#d8f5eb;--shade:#98dbca;color:#146858;font-size:clamp(18px,5vw,26px);width:min(27vw,110px);min-height:50px}
+#answers button[aria-disabled=true]{opacity:.55;cursor:default}
+#answers button.correct,#another{background:#ffdc54;--shade:#eaa136;color:#623e10;opacity:1}
+#feedback{margin:0 0 12px;font-size:16px}
+#pattern{background:#ffffffef;border-radius:65px;box-shadow:0 6px #65bcd57a;display:flex;align-items:center;padding:10px 14px}
 .term{width:clamp(42px,5vw,68px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#e8f5fa;color:#537389}
 .done{background:#b9f0d3;color:#187355}
 .now{background:#ffda58;color:#614218;box-shadow:inset 0 -4px #f7b538}
@@ -98,6 +109,10 @@ h1{font-size:min(11vw,56px)}#pattern{padding:7px}.term{width:10.6vw;--size:4.8vw
 </svg>
 <h1>Bunny <span>Hops</span></h1>
 <nav><button id="sound" aria-label="Sound effects" aria-pressed="true"><svg width="27" height="26" viewBox="0 0 28 26"><path fill="currentColor" d="M1 8h5l8-7v24l-8-7H1Z"/><path id="waves" d="M18 8q5 5 0 10m4-14q9 9 0 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><button id="help" aria-label="How to play">?</button></nav>
+<div class="row" id="modes" role="group" aria-label="Activity">
+<button id="explore" aria-pressed="true">Explore</button>
+<button id="questions" aria-pressed="false">What's next?</button>
+</div>
 <div id="pattern" aria-label="Number pattern"></div>
 <div id="field"><div id="track"><div id="window"><div id="tiles"></div></div>
 <svg id="bun" viewBox="0 0 160 187" aria-hidden="true">
@@ -120,7 +135,13 @@ h1{font-size:min(11vw,56px)}#pattern{padding:7px}.term{width:10.6vw;--size:4.8vw
 <div class="group"><div class="label">Jump by</div><div id="rules"></div></div>
 <div class="actions"><button id="play"></button><button id="reset" aria-label="Start over" title="Start over"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M4 11a8.5 8.5 0 1 1 2 7M4 4v7h7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg></button><button id="next">Next <svg width="15" height="16"><path d="M1 1l9 7-9 7Z M12 1h3v14h-3Z" fill="currentColor"/></svg></button></div>
 </section>
-<dialog id="guide"><h2>Hop along!</h2><p>Type a starting number or tap − and +. Pick a jump. Plus goes right. Minus goes left.</p><p>Press Play. Count each little hop out loud. With +2, hop from 3 to 4, then rest on 5!</p><p>Try guessing the next stop. Press Next to check. Play keeps going until you pause, even past zero. Tap the round arrow to go back to your starting number.</p><button id="close">Got it!</button></dialog>
+<section id="quiz" hidden aria-labelledby="prompt">
+<h2 id="prompt">What number comes next?</h2>
+<div class="row" id="answers"></div>
+<p id="feedback" role="status"></p>
+<div class="row"><button id="watch">Pause</button><button id="another" hidden>Next question</button></div>
+</section>
+<dialog id="guide"><h2>Hop along!</h2><p>Type a starting number or tap − and +. Pick a jump. Plus goes right. Minus goes left.</p><p>Press Play. Count each little hop out loud. With +2, hop from 3 to 4, then rest on 5!</p><p>Try guessing the next stop. Press Next to check. Play keeps going until you pause, even past zero. Tap the round arrow to go back to your starting number.</p><p>In What's next?, watch the bunny hop to each number. Choose the missing number to see the last jump. Tap Replay to count along again.</p><button id="close">Got it!</button></dialog>
 <a href="../index.html" style="margin-top:24px;color:inherit;background:#fff;padding:12px 20px;border-radius:24px;text-decoration:none">← All games</a>
 </main>
 <script>
@@ -129,6 +150,9 @@ const start=byId('start'), rules=byId('rules'), play=byId('play'), bunny=byId('b
 const steps=[2,3,4,5,10,-2,-3,-4,-5,-10];
 let first=3,step=2,count=0,elapsed=0,waiting=0,mode='idle',last=0,frame=0;
 let sound=true,audio;
+const answers=byId('answers'),feedback=byId('feedback'),watch=byId('watch'),another=byId('another');
+let quiz=false,solved=false,exploration;
+const answer=()=>first+4*step;
 const direction=()=>Math.sign(step);
 const stride=()=>Math.abs(step);
 const label=n=>n>0?'+'+n:'−'+Math.abs(n);
@@ -162,11 +186,11 @@ byId('sound').onclick=()=>{
 function showPattern(){
   let html='';
   const current=Math.floor(count/stride());
-  const from=Math.max(0,current-2);
+  const from=quiz?0:Math.max(0,current-2);
   for(let i=0;i<5;i++){
     if(i)html+='<div class="arrow">'+label(step)+'<svg viewBox="0 0 52 13"><path d="M2 7h46m-6-5 7 5-7 5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg></div>';
     const index=from+i;
-    const value=first+index*step;
+    const value=quiz && index===4 && count<4*stride() ? '?' : first+index*step;
     const state=index===current?'now':index<current?'done':'';
     html+='<div style="--fit:'+fit(value)+'" class="term '+state+'" '+(state==='now'?'aria-current="step"':'')+'>'+value+'</div>';
   }
@@ -206,6 +230,10 @@ function draw(){
 function duration(){return stride()>=5?305:420;}
 function buttons(){
   const running=mode!=='idle';
+  if(quiz){
+    watch.textContent=running?'Pause':count<goal()?'Resume':'Replay';
+    return;
+  }
   play.innerHTML='<svg width="20" height="22" viewBox="0 0 20 22"><path fill="currentColor" d="'+(running?'M1 1h6v20H1ZM13 1h6v20h-6Z':'M2 1L19 11 2 21Z')+'"/></svg>'+(running?'Pause':'Play');
 }
 function pause(){
@@ -231,7 +259,13 @@ function tick(now){
       chime(stop);
       if(stop){
         showPattern();
-        if(mode==='one')pause();
+        if(mode==='one'||(quiz && count===goal())){
+          pause();
+          if(quiz && solved){
+            feedback.textContent='Well done! '+(answer()-step)+' '+label(step)+' = '+answer()+'.';
+            another.hidden=false;
+          }
+        }
         else waiting=980;
       }else waiting=65;
     }
@@ -244,6 +278,75 @@ function run(kind){
   cancelAnimationFrame(frame);mode=kind;waiting=0;last=performance.now();
   buttons();frame=requestAnimationFrame(tick);
 }
+// Stop at the fourth term until the learner chooses the fifth.
+function goal(){return (solved?4:3)*stride();}
+function check(choice,value){
+  if(solved || choice.hasAttribute('aria-disabled'))return;
+  if(value!==answer()){
+    choice.setAttribute('aria-disabled','true');
+    feedback.textContent='Try again. Count '+stride()+' '+(step>0?'forward':'back')+' from '+(answer()-step)+'.';
+    return;
+  }
+  solved=true;
+  choice.classList.add('correct');
+  for(const b of answers.children)if(b!==choice)b.setAttribute('aria-disabled','true');
+  feedback.textContent='Yes! Watch the last jump.';
+  // If answered early, start the final jump at the last known term.
+  count=3*stride();elapsed=0;
+  showPattern();draw();run('one');
+}
+function replay(){
+  reset();
+  another.hidden=!solved;
+  run('all');
+}
+function question(){
+  solved=false;
+  feedback.textContent='Count along with the bunny.';
+  answers.replaceChildren();
+  const offsets=[-1,1,-step,step];
+  const values=[answer()];
+  while(values.length<3){
+    const index=Math.floor(Math.random()*offsets.length);
+    values.splice(Math.floor(Math.random()*(values.length+1)),0,answer()+offsets.splice(index,1)[0]);
+  }
+  for(const value of values){
+    const b=document.createElement('button');
+    b.textContent=value;
+    b.onclick=()=>check(b,value);
+    answers.append(b);
+  }
+  replay();
+}
+watch.onclick=()=>{
+  if(mode!=='idle')pause();
+  else if(count===goal())replay();
+  else run('all');
+};
+another.onclick=()=>{
+  const options=steps.filter(s=>s!==step);
+  step=options[Math.floor(Math.random()*options.length)];
+  first=Math.floor(Math.random()*21)+(step<0?4*stride():0);
+  question();
+  answers.firstElementChild.focus();
+};
+function switchActivity(active){
+  if(quiz===active)return;
+  quiz=active;
+  byId('panel').hidden=quiz;
+  byId('quiz').hidden=!quiz;
+  byId('questions').setAttribute('aria-pressed',quiz);
+  byId('explore').setAttribute('aria-pressed',!quiz);
+  if(quiz){
+    exploration={first,step};
+    question();
+  }else{
+    step=exploration.step;
+    reset(exploration.first);
+  }
+}
+byId('questions').onclick=()=>switchActivity(true);
+byId('explore').onclick=()=>switchActivity(false);
 for(const s of steps){
   const button=document.createElement('button');
   button.textContent=label(s);button.className=s<0?'minus':'';
