@@ -21,7 +21,8 @@ h1 span{color:var(--pink)}
 nav{position:absolute;right:3%;top:4%;display:flex;gap:14px}
 nav button{border-radius:50%;width:50px;height:50px;font-size:29px;--shade:#74bfd9}
 [hidden]{display:none!important}
-#modes{margin:22px 0 14px;gap:8px}
+#modes{margin:22px 0 18px;gap:10px}
+#modes button{min-height:50px;font-size:clamp(19px,2vw,24px);border:3px solid #235070;--shade:#235070}
 #modes button,#watch{padding:0 16px}
 #modes [aria-pressed=true],#watch{background:#226c78;color:white;--shade:#114854}
 #quiz{width:min(94%,580px);margin-top:30px;text-align:center;background:#fffcf4;border:5px solid white;border-radius:28px;padding:14px 8px 20px;box-shadow:0 8px #80bd58}
@@ -31,11 +32,11 @@ nav button{border-radius:50%;width:50px;height:50px;font-size:29px;--shade:#74bf
 #answers button[aria-disabled=true]{opacity:.55;cursor:default}
 #answers button.correct,#another{background:#ffdc54;--shade:#eaa136;color:#623e10;opacity:1}
 #feedback{margin:0 0 12px;font-size:16px}
-#pattern{background:#ffffffef;border-radius:65px;box-shadow:0 6px #65bcd57a;display:flex;align-items:center;padding:10px 14px}
-.term{width:clamp(42px,5vw,68px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#e8f5fa;color:#537389}
-.done{background:#b9f0d3;color:#187355}
+#pattern{background:white;border:3px solid #235070;border-radius:65px;box-shadow:0 6px #235070,0 10px 18px #23507038;display:flex;align-items:center;padding:10px 14px}
+.term{width:clamp(56px,6vw,82px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#dceffc;color:#153e5b}
+.done{background:#b9f0d3;color:#10583f}
 .now{background:#ffda58;color:#614218;box-shadow:inset 0 -4px #f7b538}
-.arrow{width:clamp(46px,5.7vw,80px);text-align:center;font-size:clamp(15px,1.5vw,21px);color:#178875}
+.arrow{width:clamp(46px,5.7vw,80px);text-align:center;font-size:clamp(15px,1.5vw,21px);color:#116757}
 .arrow svg{display:block;width:65%;margin:auto}
 #field{position:relative;margin-top:auto;margin-bottom:auto;width:calc(11 * var(--unit));height:max(36vh,calc(3.28 * var(--unit)));min-height:228px}
 #track{position:absolute;bottom:0;width:100%;height:var(--unit)}
@@ -55,7 +56,7 @@ button:disabled{opacity:.45;cursor:default}
 .row{display:flex;align-items:center;justify-content:center;gap:10px}
 #start{background:white;border:2px solid #81bddc;border-radius:14px;width:84px;height:50px;font-size:28px;appearance:textfield;padding:0}
 .term,.tile{font-size:calc(var(--size) * var(--fit,1))}
-.term{--size:clamp(21px,2.5vw,34px)}
+.term{--size:clamp(27px,3vw,40px)}
 .tile{--size:calc(var(--unit)*.42)}
 input::-webkit-inner-spin-button{appearance:none}
 .round{border-radius:50%;width:44px;background:#dff2ff;--shade:#acd7ed;font-size:27px}
@@ -77,7 +78,8 @@ h2{margin:0}
 :root{--unit:min(13.5vw,76px)}
 #field{width:calc(7 * var(--unit));height:30vh;min-height:calc(3.4 * var(--unit))}
 nav{position:static}nav button{position:absolute;top:19px;width:42px;height:42px;min-height:42px}#sound{left:3%}#help{right:3%}
-h1{font-size:min(11vw,56px)}#pattern{padding:7px}.term{width:10.6vw;--size:4.8vw}.arrow{width:9.6vw}
+h1{font-size:min(11vw,56px)}#modes button{padding:0 12px}
+#pattern{padding:6px}.term{width:12vw;--size:6vw}.arrow{width:7.8vw;font-size:clamp(13px,4vw,19px)}
 #panel{display:grid;grid-template-columns:1fr 1fr;width:min(94%,460px);margin-top:26px;border-radius:26px;gap:18px 6px}
 .group:nth-child(2){grid-column:1/-1;grid-row:1}#rules button{width:100%;font-size:19px}
 .actions{width:100%;gap:10px 6px}#play{min-height:46px;font-size:21px}#next,#reset{font-size:16px;padding:0 5px}
@@ -151,7 +153,7 @@ const steps=[2,3,4,5,10,-2,-3,-4,-5,-10];
 let first=3,step=2,count=0,elapsed=0,waiting=0,mode='idle',last=0,frame=0;
 let sound=true,audio;
 const answers=byId('answers'),feedback=byId('feedback'),watch=byId('watch'),another=byId('another');
-let quiz=false,solved=false,exploration;
+let quiz=false,solved=false,hintShown=false,exploration;
 const answer=()=>first+4*step;
 const direction=()=>Math.sign(step);
 const stride=()=>Math.abs(step);
@@ -186,9 +188,10 @@ byId('sound').onclick=()=>{
 function showPattern(){
   let html='';
   const current=Math.floor(count/stride());
+  const jumpLabel=quiz && !hintShown ? '' : label(step);
   const from=quiz?0:Math.max(0,current-2);
   for(let i=0;i<5;i++){
-    if(i)html+='<div class="arrow">'+label(step)+'<svg viewBox="0 0 52 13"><path d="M2 7h46m-6-5 7 5-7 5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg></div>';
+    if(i)html+='<div class="arrow">'+jumpLabel+'<svg viewBox="0 0 52 13"><path d="M2 7h46m-6-5 7 5-7 5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg></div>';
     const index=from+i;
     const value=quiz && index===4 && count<4*stride() ? '?' : first+index*step;
     const state=index===current?'now':index<current?'done':'';
@@ -282,8 +285,10 @@ function run(kind){
 function goal(){return (solved?4:3)*stride();}
 function check(choice,value){
   if(solved || choice.hasAttribute('aria-disabled'))return;
+  hintShown=true;
   if(value!==answer()){
     choice.setAttribute('aria-disabled','true');
+    showPattern();
     feedback.textContent='Try again. Count '+stride()+' '+(step>0?'forward':'back')+' from '+(answer()-step)+'.';
     return;
   }
@@ -302,6 +307,7 @@ function replay(){
 }
 function question(){
   solved=false;
+  hintShown=false;
   feedback.textContent='Count along with the bunny.';
   answers.replaceChildren();
   const offsets=[-1,1,-step,step];
